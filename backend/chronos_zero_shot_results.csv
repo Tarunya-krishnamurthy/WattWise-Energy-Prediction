@@ -1,0 +1,3 @@
+horizon,model,MAE,RMSE
+24,Chronos-Bolt-small (zero-shot),0.4358,0.634
+96,Chronos-Bolt-small (zero-shot),0.4565,0.6571

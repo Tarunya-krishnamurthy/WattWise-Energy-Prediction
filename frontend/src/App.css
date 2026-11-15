@@ -1,0 +1,908 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f4f7fb;
+  color: #172033;
+}
+
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 210px;
+  background: #111827;
+  color: white;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 42px;
+}
+
+.brand-icon {
+  background: #635bff;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 22px;
+}
+
+.brand h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.menu-label {
+  color: #8b95a7;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-item {
+  text-decoration: none;
+  color: #aeb8c9;
+  padding: 14px;
+  border-radius: 9px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.nav-item.active,
+.nav-item:hover {
+  background: #635bff;
+  color: white;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 15px 10px;
+  background: #1e293b;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.sidebar-bottom strong {
+  font-size: 13px;
+}
+
+.sidebar-bottom p {
+  margin: 4px 0 0;
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.main-content {
+  flex: 1;
+  padding: 30px;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.breadcrumb {
+  color: #8b95a7;
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+
+.topbar h1 {
+  font-size: 26px;
+  margin: 0;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-avatar {
+  background: #e0e7ff;
+  color: #4f46e5;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.profile strong {
+  font-size: 13px;
+}
+
+.profile p {
+  font-size: 11px;
+  color: #8b95a7;
+  margin: 4px 0 0;
+}
+
+.welcome {
+  background: linear-gradient(120deg, #5145cd, #766bff);
+  color: white;
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: 0.8;
+}
+
+.welcome h2 {
+  font-size: 26px;
+  margin: 10px 0;
+}
+
+.welcome p:last-child {
+  font-size: 14px;
+  opacity: 0.85;
+  max-width: 550px;
+}
+
+.welcome-icon {
+  font-size: 55px;
+  padding: 15px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.metric-card,
+.panel {
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  border: 1px solid #e9edf4;
+}
+
+.metric-title {
+  color: #7b8496;
+  font-size: 13px;
+  margin: 0;
+}
+
+.metric-card h2 {
+  margin: 16px 0 10px;
+  font-size: 25px;
+}
+
+.metric-card h2 span {
+  font-size: 13px;
+  color: #7b8496;
+  font-weight: normal;
+}
+
+.metric-note {
+  font-size: 12px;
+  color: #16a34a;
+  margin: 0;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-header h3,
+.bottom-panel h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.panel-header p {
+  color: #8b95a7;
+  font-size: 12px;
+  margin: 7px 0 0;
+}
+
+select {
+  padding: 9px 12px;
+  border: 1px solid #e1e5ee;
+  border-radius: 8px;
+  background: white;
+  color: #172033;
+}
+
+.chart {
+  display: flex;
+  height: 260px;
+  margin-top: 25px;
+}
+
+.chart-grid {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #9ca3af;
+  font-size: 11px;
+  padding: 0 12px 25px 0;
+}
+
+.bar-chart {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 7px;
+  border-bottom: 1px solid #e5e7eb;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 50px,
+    #eef1f6 51px
+  );
+}
+
+.bar-container {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  width: 75%;
+  max-width: 30px;
+  min-height: 10px;
+  background: linear-gradient(to top, #5145cd, #938bff);
+  border-radius: 5px 5px 0 0;
+}
+
+.bar-container span {
+  color: #9ca3af;
+  font-size: 10px;
+}
+
+.chart-legend {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #7b8496;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #635bff;
+}
+
+.model-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #edf0f5;
+  gap: 10px;
+}
+
+.model-row strong {
+  font-size: 13px;
+}
+
+.model-row p {
+  color: #8b95a7;
+  font-size: 11px;
+  margin: 6px 0 0;
+}
+
+.model-score {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5145cd;
+  white-space: nowrap;
+}
+
+.model-info {
+  background: #f3f2ff;
+  color: #5145cd;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  margin-top: 18px;
+}
+
+.bottom-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.bottom-panel p {
+  font-size: 13px;
+  color: #7b8496;
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+.dataset-tag {
+  background: #f3f2ff;
+  color: #5145cd;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 11px;
+  max-width: 230px;
+}
+
+footer {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 11px;
+  margin-top: 25px;
+}
+
+@media (max-width: 1100px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 65px;
+    padding: 20px 8px;
+  }
+
+  .brand h2,
+  .menu-label,
+  .nav-item:not(.active),
+  .sidebar-bottom div:last-child {
+    display: none;
+  }
+
+  .nav-item {
+    justify-content: center;
+    padding: 14px 5px;
+  }
+
+  .main-content {
+    padding: 15px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .welcome {
+    padding: 18px;
+  }
+
+  .welcome-icon {
+    display: none;
+  }
+
+  .bottom-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+/* Model comparison styling */
+.model-results {
+  margin-top: 20px;
+}
+
+.model-results h4 {
+  margin: 24px 0 12px;
+  font-size: 16px;
+  color: #243247;
+}
+
+.model-table {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.model-table-header,
+.model-table-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 2fr) 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.model-table-header {
+  background: #eef2f7;
+  border-radius: 8px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.model-table-row {
+  border-bottom: 1px solid #e5eaf0;
+  font-size: 14px;
+}
+
+.model-table-row strong {
+  text-align: left;
+  color: #243247;
+}
+
+.model-table-row span {
+  font-variant-numeric: tabular-nums;
+  color: #475569;
+}
+
+.model-info {
+  margin-top: 16px;
+  padding: 14px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+@media (max-width: 900px) {
+  .model-table-header,
+  .model-table-row {
+    grid-template-columns: minmax(110px, 1.6fr) 1fr 1fr;
+    gap: 6px;
+    font-size: 12px;
+    padding: 10px 6px;
+  }
+}
+/* WattWise Analytics Section */
+-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+
+/* WattWise Analytics Section */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+  align-items: stretch;
+}
+
+.analytics-grid .analytics-card {
+  min-width: 0;
+  padding: 22px;
+  border-radius: 16px;
+  text-align: left;
+}
+
+.analytics-grid .analytics-card p {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 12px;
+}
+
+.analytics-grid .analytics-card h2 {
+  font-size: 25px;
+  color: #172554;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.analytics-card {
+  background: linear-gradient(145deg, #ffffff, #f4f8ff);
+  border: 1px solid #e0e9f5;
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 5px 18px rgba(30, 64, 120, 0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.analytics-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(30, 64, 120, 0.12);
+}
+
+.analytics-card h2 {
+  color: #173b70;
+  margin-bottom: 14px;
+}
+
+.analytics-card p {
+  color: #64748b;
+  line-height: 1.7;
+}
+.analytics-card p {
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.analytics-card h2 {
+  color: #243b67;
+  font-size: 24px;
+  margin: 0;
+}
+
+.analytics-insight {
+  background: #eef3ff;
+  border-left: 4px solid #4169d8;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 18px 0;
+  line-height: 1.7;
+}
+
+.analytics-insight h4 {
+  margin: 0 0 10px;
+  color: #243b67;
+}
+
+.analytics-insight p {
+  color: #475569;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+@media (max-width: 650px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Electricity Bill Calculator improvements */
+.monthly-estimate {
+  margin-top: 18px;
+  padding: 16px;
+  background: #f0f5ff;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.monthly-estimate p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #475569;
+}
+
+.monthly-estimate h3 {
+  margin: 8px 0 16px;
+  font-size: 22px;
+  color: #1e40af;
+}.analytics
+
+.monthly-estimate h2 {
+  margin: 8px 0;
+  font-size: 27px;
+  color: #1d4ed8;
+}
+
+.monthly-estimate small {
+  display: block;
+  margin-top: 12px;
+  line-height: 1.5;
+  color: #64748b;
+}
+/* Responsive Analytics Layout */
+@media (max-width: 900px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .analytics-card {
+    padding: 20px;
+  }
+}
+/* Electricity Bill Calculator */
+.bill-calculator {
+  background: linear-gradient(145deg, #ffffff, #f0f6ff);
+  border: 1px solid #dbe7f5;
+  border-left: 5px solid #2563eb;
+  border-radius: 18px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(30, 64, 120, 0.08);
+  width: 100%;
+}
+
+.bill-calculator h3 {
+  color: #173b70;
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.bill-calculator input {
+  width: 100%;
+  max-width: 220px;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.bill-calculator h2 {
+  color: #1d4ed8;
+  margin: 15px 0;
+}
+/* WattWise Analytics Layout Improvements */
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  margin: 24px 0;
+}
+
+.analytics-card {
+  min-width: 0;
+  padding: 22px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.analytics-card p {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 12px;
+}
+
+.analytics-card h2 {
+  font-size: 25px;
+  color: #1e3a8a;
+  margin: 0;
+}
+
+.analytics-insight,
+.bill-calculator {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 22px 0;
+  border-radius: 16px;
+  padding: 26px;
+}
+
+.analytics-insight {
+  background: #eff6ff;
+  border-left: 4px solid #2563eb;
+}
+
+.bill-calculator {
+  background: #ffffff;
+  border: 1px solid #dbe5f1;
+  border-left: 4px solid #2563eb;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.05);
+}
+
+.bill-calculator input {
+  width: 100%;
+  max-width: 280px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+@media (max-width: 1000px) {
+  .analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Improved analytics section layout */
+
+.bottom-panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  margin: 24px 0;
+}
+
+.analytics-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.analytics-details .analytics-insight,
+.analytics-details .bill-calculator {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  height: 100%;
+}
+
+.analytics-insight {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.bill-calculator {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.bill-calculator input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-details {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* WattWise Analytics Layout Fix */
+
+.bottom-panel {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bottom-panel .analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  margin: 24px 0;
+}
+
+.bottom-panel .analytics-card {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bottom-panel .analytics-insight {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 20px 0;
+}
+
+.bottom-panel .bill-calculator {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 20px 0;
+}
+
+@media (max-width: 900px) {
+  .bottom-panel .analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .bottom-panel .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.bottom-panel .analytics-insight {
+  min-height: auto;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: start;
+}
+
+.bottom-panel .bill-calculator {
+  align-self: start;
+  padding: 28px;
+}
+
+.bottom-panel .analytics-insight h4,
+.bottom-panel .bill-calculator h3 {
+  margin-top: 0;
+}
+
+.bottom-panel .analytics-insight p {
+  line-height: 1.7;
+}
+
+.bottom-panel .bill-calculator input {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  box-sizing: border-box;
+}
+.bottom-panel .analytics-insight {
+  min-height: 0;
+  height: fit-content;
+  align-self: start;
+}
+
+.bottom-panel .bill-calculator {
+  height: fit-content;
+  align-self: start;
+}

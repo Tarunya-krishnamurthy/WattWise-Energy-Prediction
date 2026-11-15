@@ -1,0 +1,9 @@
+horizon,model,MAE,RMSE
+24,SeasonalNaive,0.5375,0.7924
+24,XGBoost,0.4512,0.6115
+24,XGBoost+Behaviour,0.45,0.6116
+24,LSTM,0.463,0.6236
+96,SeasonalNaive,0.5693,0.8231
+96,XGBoost,0.4707,0.6322
+96,XGBoost+Behaviour,0.4685,0.6313
+96,LSTM,0.4892,0.6503

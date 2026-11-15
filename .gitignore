@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# ML models
+AutogluonModels/
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.safetensors/
+
+# Large datasets and archives
+*.zip
+household_power_consumption.txt
+dataset/
+data/
+
+# Logs
+*.log
+logs/
+finetune_log.txt
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
