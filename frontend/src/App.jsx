@@ -1,32 +1,71 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
+const API_URL = "http://127.0.0.1:8001";
+
 function App() {
   const [horizon, setHorizon] = useState("24");
-  const [tariff, setTariff] = useState(8);
-  const [models, setModels] = useState([]);
+  const [tariff, setTariff] = useState(5);
   const [backendStatus, setBackendStatus] = useState("Connecting...");
   const [forecastData, setForecastData] = useState([]);
-  const [historicalData, setHistoricalData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [forecastError, setForecastError] = useState("");
 
-  // Anomaly detection state
   const [anomalyResults, setAnomalyResults] = useState([]);
   const [anomalyLoading, setAnomalyLoading] = useState(false);
   const [anomalyError, setAnomalyError] = useState("");
 
-  // Check backend connection and available models
+  // Five evaluated forecasting models
+  const models = [
+    "Seasonal Naive",
+    "XGBoost",
+    "XGBoost + Behaviour & Weather",
+    "LSTM",
+    "Chronos-Bolt-Small",
+  ];
+
+  const results24 = [
+    { name: "Seasonal Naive", mae: "0.5375", rmse: "0.7924" },
+    { name: "XGBoost", mae: "0.4512", rmse: "0.6115" },
+    {
+      name: "XGBoost + Behaviour & Weather",
+      mae: "0.4500",
+      rmse: "0.6116",
+    },
+    { name: "LSTM", mae: "0.4630", rmse: "0.6236" },
+    {
+      name: "Chronos-Bolt-Small",
+      mae: "0.4358",
+      rmse: "0.6340",
+    },
+  ];
+
+  const results96 = [
+    { name: "Seasonal Naive", mae: "0.5693", rmse: "0.8231" },
+    { name: "XGBoost", mae: "0.4707", rmse: "0.6322" },
+    {
+      name: "XGBoost + Behaviour & Weather",
+      mae: "0.4685",
+      rmse: "0.6313",
+    },
+    { name: "LSTM", mae: "0.4892", rmse: "0.6503" },
+    {
+      name: "Chronos-Bolt-Small",
+      mae: "0.4565",
+      rmse: "0.6571",
+    },
+  ];
+
+  // Check backend connection
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/models")
+    fetch(`${API_URL}/models`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Backend connection failed");
         }
         return response.json();
       })
-      .then((data) => {
-        setModels(data.models || []);
+      .then(() => {
         setBackendStatus("Connected");
       })
       .catch(() => {
@@ -34,7 +73,7 @@ function App() {
       });
   }, []);
 
-  // Fetch Chronos energy predictions
+  // Fetch Chronos forecast
   useEffect(() => {
     let isMounted = true;
 
@@ -42,18 +81,15 @@ function App() {
       setLoading(true);
       setForecastError("");
       setForecastData([]);
-      setHistoricalData([]);
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/predict?horizon=${Number(horizon)}`
+          `${API_URL}/predict?horizon=${Number(horizon)}`
         );
 
         if (!response.ok) {
           const errorData = await response.json();
-          throw new Error(
-            errorData.detail || "Prediction failed"
-          );
+          throw new Error(errorData.detail || "Prediction failed");
         }
 
         const data = await response.json();
@@ -64,7 +100,6 @@ function App() {
 
         if (isMounted) {
           setForecastData(data.predictions);
-          setHistoricalData(data.historical || []);
         }
       } catch (error) {
         if (isMounted) {
@@ -91,9 +126,7 @@ function App() {
     setAnomalyError("");
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/anomalies"
-      );
+      const response = await fetch(`${API_URL}/anomalies`);
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -122,7 +155,7 @@ function App() {
     fetchAnomalies();
   }, []);
 
-  // Prepare chart data
+  // Prepare forecast chart data
   const chartData =
     forecastData.length > 0
       ? Array.from({ length: 12 }, (_, index) => {
@@ -170,63 +203,6 @@ function App() {
       ? Math.min(...forecastData.map(Number))
       : 0;
 
-  // Model evaluation results
-  const results24 = [
-    {
-      name: "Seasonal Naive",
-      mae: "0.5375",
-      rmse: "0.7924",
-    },
-    {
-      name: "XGBoost",
-      mae: "0.4512",
-      rmse: "0.6115",
-    },
-    {
-      name: "XGBoost + Behaviour & Weather",
-      mae: "0.4500",
-      rmse: "0.6116",
-    },
-    {
-      name: "LSTM",
-      mae: "0.4630",
-      rmse: "0.6236",
-    },
-    {
-      name: "Chronos-Bolt-Small",
-      mae: "0.4358",
-      rmse: "0.6340",
-    },
-  ];
-
-  const results96 = [
-    {
-      name: "Seasonal Naive",
-      mae: "0.5693",
-      rmse: "0.8231",
-    },
-    {
-      name: "XGBoost",
-      mae: "0.4707",
-      rmse: "0.6322",
-    },
-    {
-      name: "XGBoost + Behaviour & Weather",
-      mae: "0.4685",
-      rmse: "0.6313",
-    },
-    {
-      name: "LSTM",
-      mae: "0.4892",
-      rmse: "0.6503",
-    },
-    {
-      name: "Chronos-Bolt-Small",
-      mae: "0.4565",
-      rmse: "0.6571",
-    },
-  ];
-
   return (
     <div className="dashboard">
       {/* Sidebar */}
@@ -256,7 +232,7 @@ function App() {
           </a>
 
           <a className="nav-item" href="#anomalies">
-            <span>⚠</span> Anomaly Detection
+            <span>⚠</span> Faulty Appliance Detection
           </a>
         </nav>
 
@@ -286,7 +262,7 @@ function App() {
           </div>
         </header>
 
-        {/* Welcome Section */}
+        {/* Welcome */}
         <section className="welcome">
           <div>
             <p className="eyebrow">ENERGY INTELLIGENCE</p>
@@ -307,9 +283,7 @@ function App() {
             <h2>
               {averageForecast.toFixed(3)} <span>kW</span>
             </h2>
-            <p className="metric-note">
-              Predicted hourly average
-            </p>
+            <p className="metric-note">Predicted hourly average</p>
           </div>
 
           <div className="metric-card">
@@ -317,9 +291,7 @@ function App() {
             <h2>
               {horizon} <span>Hours</span>
             </h2>
-            <p className="metric-note">
-              Selected prediction window
-            </p>
+            <p className="metric-note">Selected prediction window</p>
           </div>
 
           <div className="metric-card">
@@ -333,11 +305,10 @@ function App() {
           <div className="metric-card">
             <p className="metric-title">Models Evaluated</p>
             <h2>
-              5 <span>Models</span>
+              {models.length} <span>Models</span>
             </h2>
             <p className="metric-note">
-              Seasonal Naive • XGBoost • Behaviour & Weather • LSTM •
-              Chronos-Bolt
+              Five models compared using recorded evaluation results
             </p>
           </div>
         </section>
@@ -368,9 +339,7 @@ function App() {
             )}
 
             {forecastError && (
-              <p style={{ color: "red" }}>
-                {forecastError}
-              </p>
+              <p style={{ color: "red" }}>{forecastError}</p>
             )}
 
             {!loading &&
@@ -387,10 +356,7 @@ function App() {
 
                   <div className="bar-chart">
                     {chartData.map((item, index) => (
-                      <div
-                        className="bar-container"
-                        key={index}
-                      >
+                      <div className="bar-container" key={index}>
                         <div
                           className="bar"
                           style={{
@@ -423,9 +389,7 @@ function App() {
             <div className="panel-header">
               <div>
                 <h3>Model Performance</h3>
-                <p>
-                  Comparative evaluation of forecasting models
-                </p>
+                <p>Comparative evaluation of five forecasting models</p>
               </div>
             </div>
 
@@ -440,10 +404,7 @@ function App() {
                 </div>
 
                 {results24.map((model) => (
-                  <div
-                    className="model-table-row"
-                    key={model.name}
-                  >
+                  <div className="model-table-row" key={model.name}>
                     <strong>{model.name}</strong>
                     <span>{model.mae}</span>
                     <span>{model.rmse}</span>
@@ -461,10 +422,7 @@ function App() {
                 </div>
 
                 {results96.map((model) => (
-                  <div
-                    className="model-table-row"
-                    key={model.name}
-                  >
+                  <div className="model-table-row" key={model.name}>
                     <strong>{model.name}</strong>
                     <span>{model.mae}</span>
                     <span>{model.rmse}</span>
@@ -474,11 +432,11 @@ function App() {
             </div>
 
             <div className="model-info">
-              Lower MAE and RMSE indicate better prediction accuracy.
-              Chronos-Bolt-Small has the lowest displayed MAE for both
-              horizons. The evaluation results come from recorded
-              experiments and should be interpreted with their
-              respective evaluation setups in mind.
+              Lower MAE and RMSE indicate better prediction
+              performance. Chronos-Bolt-Small has the lowest
+              displayed MAE for both horizons. These results come
+              from recorded experiments and should be interpreted
+              with their respective evaluation setups in mind.
             </div>
           </div>
         </section>
@@ -517,49 +475,36 @@ function App() {
               </div>
 
               <div className="analytics-details">
-                {/* Consumption Insights */}
                 <div className="analytics-insight">
                   <h4>Consumption Insights</h4>
 
                   <p>
-                    Your predicted average electricity consumption is{" "}
-                    <strong>
-                      {averageForecast.toFixed(3)} kW
-                    </strong>{" "}
+                    Your predicted average electricity consumption
+                    is <strong>{averageForecast.toFixed(3)} kW</strong>{" "}
                     over the next {horizon} hours.
                   </p>
 
                   <p>
                     The highest predicted consumption is{" "}
-                    <strong>
-                      {maxConsumption.toFixed(3)} kW
-                    </strong>
-                    , while the lowest is{" "}
-                    <strong>
-                      {minConsumption.toFixed(3)} kW
-                    </strong>.
+                    <strong>{maxConsumption.toFixed(3)} kW</strong>,
+                    while the lowest is{" "}
+                    <strong>{minConsumption.toFixed(3)} kW</strong>.
                   </p>
                 </div>
 
                 {/* Electricity Bill Calculator */}
                 <div className="analytics-card bill-calculator">
                   <h3>Electricity Bill Calculator</h3>
-                  <p>
-                    Estimated bill based on predicted consumption
-                  </p>
+                  <p>Estimated bill based on predicted consumption</p>
 
-                  <label>
-                    Electricity tariff (₹ per kWh)
-                  </label>
+                  <label>Electricity tariff (₹ per kWh)</label>
 
                   <input
                     type="number"
                     min="0"
                     value={tariff}
                     onChange={(e) =>
-                      setTariff(
-                        Math.max(0, Number(e.target.value))
-                      )
+                      setTariff(Math.max(0, Number(e.target.value)))
                     }
                   />
 
@@ -568,26 +513,14 @@ function App() {
                     {totalUnits.toFixed(2)} kWh
                   </p>
 
-                  <h2>
-                    Estimated Bill: ₹{estimatedBill.toFixed(2)}
-                  </h2>
+                  <h2>Estimated Bill: ₹{estimatedBill.toFixed(2)}</h2>
 
                   <div className="monthly-estimate">
-                    <p>
-                      Projected Monthly Consumption (30 days)
-                    </p>
+                    <p>Projected Monthly Consumption (30 days)</p>
+                    <h3>{monthlyUnits.toFixed(2)} kWh</h3>
 
-                    <h3>
-                      {monthlyUnits.toFixed(2)} kWh
-                    </h3>
-
-                    <p>
-                      Projected Monthly Electricity Bill
-                    </p>
-
-                    <h2>
-                      ₹{monthlyBill.toFixed(2)}
-                    </h2>
+                    <p>Projected Monthly Electricity Bill</p>
+                    <h2>₹{monthlyBill.toFixed(2)}</h2>
 
                     <small>
                       Estimated using your selected forecast and
@@ -612,14 +545,14 @@ function App() {
           )}
         </section>
 
-        {/* Energy Anomaly Detection */}
+        {/* Faulty Appliance Detection */}
         <section className="panel bottom-panel" id="anomalies">
           <div className="panel-header">
             <div>
-              <h3>Energy Anomaly Detection</h3>
+              <h3>Faulty Appliance Detection</h3>
               <p>
-                Identify unusual electricity consumption patterns
-                across monitored household circuits.
+                Identify unusual electricity consumption and
+                possible appliances that may need inspection.
               </p>
             </div>
 
@@ -633,15 +566,11 @@ function App() {
                 borderRadius: "8px",
                 background: "#2563eb",
                 color: "white",
-                cursor: anomalyLoading
-                  ? "not-allowed"
-                  : "pointer",
+                cursor: anomalyLoading ? "not-allowed" : "pointer",
                 opacity: anomalyLoading ? 0.6 : 1,
               }}
             >
-              {anomalyLoading
-                ? "Analysing..."
-                : "Run Analysis"}
+              {anomalyLoading ? "Analysing..." : "Run Analysis"}
             </button>
           </div>
 
@@ -650,14 +579,12 @@ function App() {
           </p>
 
           {anomalyLoading && (
-            <p>
-              Analysing household electricity readings...
-            </p>
+            <p>Analysing household electricity readings...</p>
           )}
 
           {anomalyError && (
             <p style={{ color: "red" }}>
-              Unable to load anomaly results: {anomalyError}
+              Unable to load results: {anomalyError}
             </p>
           )}
 
@@ -668,90 +595,215 @@ function App() {
                 <div className="analytics-grid">
                   {anomalyResults.map((item) => {
                     const isUnusual =
-                      Number(item.anomaly_count) > 0;
-
-                    const anomalyDate =
-                      item.latest_anomaly_timestamp
-                        ? new Date(
-                            item.latest_anomaly_timestamp
-                          ).toLocaleString("en-IN")
-                        : "No anomaly recorded";
+                      item.status === "Unusual consumption detected";
 
                     return (
                       <div
                         className="analytics-card"
-                        key={item.circuit}
+                        key={item.category}
                         style={{
                           borderLeft: isUnusual
                             ? "4px solid #dc2626"
                             : "4px solid #16a34a",
+                          minWidth: 0,
                         }}
                       >
-                        <p>{item.circuit}</p>
+                        <p>Monitored Category</p>
+                        <h2>{item.category}</h2>
 
-                        <h2
+                        <h3
                           style={{
-                            color: isUnusual
-                              ? "#dc2626"
-                              : "#16a34a",
-                            fontSize: "18px",
-                            }}
+                            color: isUnusual ? "#dc2626" : "#16a34a",
+                            fontSize: "17px",
+                          }}
                         >
                           {isUnusual
-                            ? "Anomalies Detected"
+                            ? "Unusual Consumption Detected"
                             : "Normal"}
-                        </h2>
+                        </h3>
 
                         <p>
-                          Latest reading:{" "}
-                          {Number(
-                            item.latest_consumption
-                          ).toFixed(3)}
+                          Latest consumption:{" "}
+                          {Number(item.latest_consumption).toFixed(3)}
                         </p>
 
                         <p>
-                          Unusual readings: {item.anomaly_count}
+                          Historical unusual readings:{" "}
+                          {item.anomaly_count}
                         </p>
 
                         <p>
                           Anomaly percentage:{" "}
-                          {Number(
-                            item.anomaly_percentage
-                          ).toFixed(2)}%
+                          {Number(item.anomaly_percentage).toFixed(2)}%
                         </p>
 
-                        <p>
-                          Total readings: {item.total_readings}
-                        </p>
+                        <p>Total readings: {item.total_readings}</p>
 
-                        <div
-                          style={{
-                            marginTop: "15px",
-                            paddingTop: "12px",
-                            borderTop: "1px solid #ddd",
-                          }}
-                        >
-                          <strong>
-                            Most Recent Anomaly
-                          </strong>
+                        <div style={{ marginTop: "15px" }}>
+                          <strong>Possible Appliances to Inspect</strong>
 
-                          <p style={{ marginTop: "8px" }}>
-                            Date and time:
-                          </p>
+                          {item.suspected_appliances?.length > 0 ? (
+                            <ul>
+                              {item.suspected_appliances.map(
+                                (appliance) => (
+                                  <li key={appliance}>{appliance}</li>
+                                )
+                              )}
+                            </ul>
+                          ) : (
+                            <p>
+                              No appliances flagged by the latest reading.
+                            </p>
+                          )}
 
-                          <p>{anomalyDate}</p>
-
-                          <p>Consumption at anomaly:</p>
-
-                          <h3>
-                            {item.latest_anomaly_value !== null &&
-                            item.latest_anomaly_value !== undefined
-                              ? Number(
-                                  item.latest_anomaly_value
-                                ).toFixed(3)
-                              : "N/A"}
-                          </h3>
+                          <strong>Suggested Action</strong>
+                          <p>{item.suggested_action}</p>
                         </div>
+
+                        <hr />
+
+                        {/* Latest 10 readings */}
+                        <h4>Recent Consumption Readings</h4>
+
+                        <p className="metric-note">
+                          Latest 10 readings classified by Isolation Forest
+                        </p>
+
+                        {item.recent_readings?.length > 0 ? (
+                          <div style={{ overflowX: "auto" }}>
+                            <table
+                              style={{
+                                width: "100%",
+                                borderCollapse: "collapse",
+                                fontSize: "13px",
+                              }}
+                            >
+                              <thead>
+                                <tr>
+                                  <th>Date & Time</th>
+                                  <th>Consumption</th>
+                                  <th>Status</th>
+                                </tr>
+                              </thead>
+
+                              <tbody>
+                                {item.recent_readings.map(
+                                  (reading, index) => {
+                                    const unusual =
+                                      reading.status === "Unusual";
+
+                                    return (
+                                      <tr
+                                        key={`${reading.timestamp}-${index}`}
+                                      >
+                                        <td>
+                                          {new Date(
+                                            reading.timestamp
+                                          ).toLocaleString("en-IN")}
+                                        </td>
+
+                                        <td>
+                                          {Number(
+                                            reading.consumption
+                                          ).toFixed(3)}
+                                        </td>
+
+                                        <td>
+                                          <span
+                                            style={{
+                                              color: unusual
+                                                ? "#b91c1c"
+                                                : "#15803d",
+                                              background: unusual
+                                                ? "#fee2e2"
+                                                : "#dcfce7",
+                                              padding: "4px 8px",
+                                              borderRadius: "12px",
+                                              fontWeight: "600",
+                                            }}
+                                          >
+                                            {reading.status}
+                                          </span>
+                                        </td>
+                                      </tr>
+                                    );
+                                  }
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <p>No recent readings available.</p>
+                        )}
+
+                        <hr />
+
+                        {/* Latest 5 actual historical anomalies */}
+                        <h4 style={{ color: "#b91c1c" }}>
+                          Recently Detected Unusual Readings
+                        </h4>
+
+                        <p className="metric-note">
+                          Latest 5 actual anomalies detected by Isolation Forest
+                        </p>
+
+                        {item.recent_anomalies?.length > 0 ? (
+                          <div style={{ overflowX: "auto" }}>
+                            <table
+                              style={{
+                                width: "100%",
+                                borderCollapse: "collapse",
+                                fontSize: "13px",
+                              }}
+                            >
+                              <thead>
+                                <tr>
+                                  <th>Date & Time</th>
+                                  <th>Consumption</th>
+                                  <th>Status</th>
+                                </tr>
+                              </thead>
+
+                              <tbody>
+                                {item.recent_anomalies.map(
+                                  (reading, index) => (
+                                    <tr
+                                      key={`${reading.timestamp}-${index}`}
+                                    >
+                                      <td>
+                                        {new Date(
+                                          reading.timestamp
+                                        ).toLocaleString("en-IN")}
+                                      </td>
+
+                                      <td>
+                                        {Number(
+                                          reading.consumption
+                                        ).toFixed(3)}
+                                      </td>
+
+                                      <td>
+                                        <span
+                                          style={{
+                                            color: "#b91c1c",
+                                            background: "#fee2e2",
+                                            padding: "4px 8px",
+                                            borderRadius: "12px",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          Unusual
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  )
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <p>No unusual readings detected.</p>
+                        )}
                       </div>
                     );
                   })}
@@ -764,23 +816,18 @@ function App() {
                   <h4>How to interpret these results</h4>
 
                   <p>
-                    Isolation Forest identifies readings that differ
-                    from learned historical consumption patterns.
-                    An unusual reading indicates that the circuit
-                    may need investigation. It does not confirm
-                    that an appliance is faulty.
+                    Isolation Forest identifies unusual consumption
+                    patterns in historical household electricity
+                    readings. The first table displays the latest
+                    10 readings, while the second displays the
+                    latest five detected historical anomalies.
                   </p>
 
                   <p>
-                    The most recent anomaly shows when an unusual
-                    reading was detected and its recorded
-                    consumption value.
-                  </p>
-
-                  <p>
-                    Kitchen, Laundry and Water Heater / AC represent
-                    monitored circuits in the dataset, not
-                    individual appliances.
+                    These are suspected appliances, not confirmed
+                    faulty devices. The dataset provides
+                    category-level readings, not individual
+                    appliance measurements.
                   </p>
                 </div>
               </>
@@ -789,10 +836,7 @@ function App() {
           {!anomalyLoading &&
             !anomalyError &&
             anomalyResults.length === 0 && (
-              <p>
-                No anomaly results are currently available.
-                Run the analysis to try again.
-              </p>
+              <p>No anomaly results are currently available.</p>
             )}
         </section>
 
@@ -813,7 +857,6 @@ function App() {
           </div>
         </section>
 
-        {/* Footer */}
         <footer>
           WattWise Energy Prediction System · Machine Learning Project
         </footer>

@@ -125,22 +125,41 @@ def predict_energy(horizon: int = 24):
         )
 @app.get("/anomalies")
 def detect_anomalies():
-
     try:
         df = load_hourly()
 
         circuits = {
-            "Kitchen": "Sub_metering_1",
-            "Laundry": "Sub_metering_2",
-            "Water Heater / AC": "Sub_metering_3"
+            "Kitchen": {
+                "column": "Sub_metering_1",
+                "appliances": [
+                    "Refrigerator",
+                    "Microwave",
+                    "Electric kettle"
+                ]
+            },
+            "Laundry": {
+                "column": "Sub_metering_2",
+                "appliances": [
+                    "Washing machine",
+                    "Iron"
+                ]
+            },
+            "Water Heater / AC": {
+                "column": "Sub_metering_3",
+                "appliances": [
+                    "Water heater",
+                    "Air conditioner"
+                ]
+            }
         }
 
         results = []
 
-        for circuit_name, column in circuits.items():
+        for category, details in circuits.items():
+            readings = df[details["column"]].dropna()
 
-            # Keep timestamps aligned with the readings
-            readings = df[column].dropna()
+            if len(readings) < 10:
+                continue
 
             values = readings.values.reshape(-1, 1)
 
@@ -152,52 +171,88 @@ def detect_anomalies():
             predictions = model.fit_predict(values)
 
             anomaly_indices = np.where(predictions == -1)[0]
-
             anomaly_count = len(anomaly_indices)
             total_count = len(values)
 
             latest_value = float(values[-1][0])
+            latest_is_anomaly = predictions[-1] == -1
 
-            # Find the most recent historical anomaly
             if anomaly_count > 0:
-                latest_anomaly_index = anomaly_indices[-1]
+                latest_index = anomaly_indices[-1]
 
-                latest_anomaly_timestamp = (
-                    readings.index[latest_anomaly_index].isoformat()
-                )
+                latest_timestamp = readings.index[
+                    latest_index
+                ].isoformat()
 
                 latest_anomaly_value = float(
-                    values[latest_anomaly_index][0]
+                    values[latest_index][0]
                 )
             else:
-                latest_anomaly_timestamp = None
+                latest_timestamp = None
                 latest_anomaly_value = None
 
-            status = (
-                "Unusual consumption detected"
-                if predictions[-1] == -1
-                else "Normal"
-            )
+            if latest_is_anomaly:
+                status = "Unusual consumption detected"
+                suspected_appliances = details["appliances"]
+                suggested_action = (
+                    "Inspect the listed appliances and "
+                    "check for unusual energy usage."
+                )
+            else:
+                status = "Normal"
+                suspected_appliances = []
+                suggested_action = (
+                    "No unusual consumption detected "
+                    "in this category's latest reading."
+                )
+
+            # Latest 10 readings: Normal and Unusual
+            recent_readings = []
+
+            start_index = max(0, total_count - 10)
+
+            for i in range(start_index, total_count):
+                is_unusual = predictions[i] == -1
+
+                recent_readings.append({
+                    "timestamp": readings.index[i].isoformat(),
+                    "consumption": round(float(values[i][0]), 3),
+                    "status": "Unusual" if is_unusual else "Normal"
+                })
+
+            # Latest 5 actual historical anomalies
+            recent_anomalies = []
+
+            for i in anomaly_indices[-5:]:
+                recent_anomalies.append({
+                    "timestamp": readings.index[i].isoformat(),
+                    "consumption": round(float(values[i][0]), 3),
+                    "status": "Unusual"
+                })
 
             results.append({
-                "circuit": circuit_name,
+                "category": category,
                 "latest_consumption": round(latest_value, 3),
                 "status": status,
+                "suspected_appliances": suspected_appliances,
+                "suggested_action": suggested_action,
                 "anomaly_count": anomaly_count,
                 "total_readings": total_count,
                 "anomaly_percentage": round(
                     (anomaly_count / total_count) * 100, 2
                 ),
-                "latest_anomaly_timestamp": latest_anomaly_timestamp,
+                "latest_anomaly_timestamp": latest_timestamp,
                 "latest_anomaly_value": (
                     round(latest_anomaly_value, 3)
                     if latest_anomaly_value is not None
                     else None
-                )
+                ),
+                "recent_readings": recent_readings,
+                "recent_anomalies": recent_anomalies
             })
 
         return {
-            "message": "Energy anomaly analysis completed",
+            "message": "Appliance category anomaly analysis completed",
             "method": "Isolation Forest",
             "results": results
         }
