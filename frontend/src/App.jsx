@@ -15,7 +15,7 @@ function App() {
   const [anomalyLoading, setAnomalyLoading] = useState(false);
   const [anomalyError, setAnomalyError] = useState("");
 
-  // Five evaluated forecasting models
+  // Five models evaluated through offline experiments
   const models = [
     "Seasonal Naive",
     "XGBoost",
@@ -73,7 +73,7 @@ function App() {
       });
   }, []);
 
-  // Fetch Chronos forecast
+  // Fetch live Chronos forecast
   useEffect(() => {
     let isMounted = true;
 
@@ -232,7 +232,7 @@ function App() {
           </a>
 
           <a className="nav-item" href="#anomalies">
-            <span>⚠</span> Faulty Appliance Detection
+            <span>⚠</span> Anomaly Detection
           </a>
         </nav>
 
@@ -298,7 +298,7 @@ function App() {
             <p className="metric-title">Best Performing Model</p>
             <h2>Chronos-Bolt</h2>
             <p className="metric-note">
-              Based on displayed zero-shot MAE
+              Based on recorded zero-shot MAE results
             </p>
           </div>
 
@@ -308,7 +308,7 @@ function App() {
               {models.length} <span>Models</span>
             </h2>
             <p className="metric-note">
-              Five models compared using recorded evaluation results
+              Offline experimental comparison
             </p>
           </div>
         </section>
@@ -320,7 +320,7 @@ function App() {
             <div className="panel-header">
               <div>
                 <h3>Energy Consumption Forecast</h3>
-                <p>Chronos-Bolt predicted energy usage</p>
+                <p>Live predictions from Chronos-Bolt-Small</p>
               </div>
 
               <select
@@ -389,7 +389,7 @@ function App() {
             <div className="panel-header">
               <div>
                 <h3>Model Performance</h3>
-                <p>Comparative evaluation of five forecasting models</p>
+                <p>Offline evaluation of five forecasting models</p>
               </div>
             </div>
 
@@ -432,11 +432,13 @@ function App() {
             </div>
 
             <div className="model-info">
-              Lower MAE and RMSE indicate better prediction
-              performance. Chronos-Bolt-Small has the lowest
-              displayed MAE for both horizons. These results come
-              from recorded experiments and should be interpreted
-              with their respective evaluation setups in mind.
+              These results are from offline model experiments and
+              are displayed for comparison. They do not represent
+              five models running simultaneously in the live
+              dashboard. Live forecasting is currently performed
+              using Chronos-Bolt-Small. Lower MAE and RMSE indicate
+              better prediction performance. Evaluation setups
+              should be considered when interpreting the results.
             </div>
           </div>
         </section>
@@ -545,14 +547,14 @@ function App() {
           )}
         </section>
 
-        {/* Faulty Appliance Detection */}
+        {/* Anomaly Detection */}
         <section className="panel bottom-panel" id="anomalies">
           <div className="panel-header">
             <div>
-              <h3>Faulty Appliance Detection</h3>
+              <h3>Energy Consumption Anomaly Detection</h3>
               <p>
-                Identify unusual electricity consumption and
-                possible appliances that may need inspection.
+                Identify unusual electricity consumption patterns
+                across monitored household circuits.
               </p>
             </div>
 
@@ -639,27 +641,6 @@ function App() {
 
                         <p>Total readings: {item.total_readings}</p>
 
-                        <div style={{ marginTop: "15px" }}>
-                          <strong>Possible Appliances to Inspect</strong>
-
-                          {item.suspected_appliances?.length > 0 ? (
-                            <ul>
-                              {item.suspected_appliances.map(
-                                (appliance) => (
-                                  <li key={appliance}>{appliance}</li>
-                                )
-                              )}
-                            </ul>
-                          ) : (
-                            <p>
-                              No appliances flagged by the latest reading.
-                            </p>
-                          )}
-
-                          <strong>Suggested Action</strong>
-                          <p>{item.suggested_action}</p>
-                        </div>
-
                         <hr />
 
                         {/* Latest 10 readings */}
@@ -738,13 +719,13 @@ function App() {
 
                         <hr />
 
-                        {/* Latest 5 actual historical anomalies */}
+                        {/* Latest 5 historical anomalies */}
                         <h4 style={{ color: "#b91c1c" }}>
                           Recently Detected Unusual Readings
                         </h4>
 
                         <p className="metric-note">
-                          Latest 5 actual anomalies detected by Isolation Forest
+                          Latest 5 historical anomalies detected by Isolation Forest
                         </p>
 
                         {item.recent_anomalies?.length > 0 ? (
@@ -824,10 +805,9 @@ function App() {
                   </p>
 
                   <p>
-                    These are suspected appliances, not confirmed
-                    faulty devices. The dataset provides
-                    category-level readings, not individual
-                    appliance measurements.
+                    These results identify unusual patterns at the
+                    circuit-category level. They do not identify
+                    individual appliances or confirm equipment faults.
                   </p>
                 </div>
               </>

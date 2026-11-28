@@ -39,7 +39,7 @@ def load_hourly_with_weather():
     electricity = load_hourly()
 
     weather = pd.read_csv(
-        "backend/weather_bengaluru.csv",
+        "weather_sceaux.csv",
         parse_dates=["datetime"],
         index_col="datetime"
     )
@@ -177,6 +177,8 @@ def run_lstm(Xtr, ytr, Xva, yva, Xte, horizon, epochs=20, bs=256):
 # ---------- 4. Main ----------
 def main():
     df = load_hourly_with_weather()
+    print("Baseline dataset rows:", len(df))
+    print("Baseline date range:", df.index.min(), "to", df.index.max())
     print(f"Hourly rows: {len(df)}  ({df.index[0]} -> {df.index[-1]})")
     series = df[TARGET].values
     n_tr, n_va, n_te = split_bounds(len(series))
@@ -216,7 +218,7 @@ def main():
 
         rows.append({
           "horizon": H,
-          "model": "XGBoost+Behaviour",
+          "model": "XGBoost+Behaviour+Weather",
           **metrics(y_true, pred_behaviour)
         })
         pred = inv(run_lstm(Xtr, ytr, Xva, yva, Xte, H))

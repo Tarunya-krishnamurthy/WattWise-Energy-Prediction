@@ -1,120 +1,22 @@
-WattWise – Household Energy Consumption Forecasting and Anomaly Detection
+WattWise – Household Electricity Consumption Forecasting and Anomaly Detection
 
-Overview
+WattWise is a machine learning-based household electricity monitoring and forecasting application. It analyses historical electricity consumption data to predict future energy demand, identify unusual consumption patterns and estimate electricity costs.
 
-WattWise is a machine learning-powered household energy consumption forecasting and anomaly detection application. It analyses historical electricity consumption data to predict future energy usage and identify unusual consumption patterns across monitored household circuits.
-
-The application combines multiple forecasting techniques with anomaly detection and an interactive dashboard to help users understand energy consumption, compare model performance, and estimate electricity costs.
+The project combines time-series forecasting, machine learning, anomaly detection and a web-based dashboard to help users understand household electricity usage.
 
 Key Features
 
-- Electricity Consumption Forecasting: Predicts household electricity consumption for 24-hour and 96-hour horizons.
-- Multiple Forecasting Models: Evaluates Seasonal Naive, XGBoost, XGBoost with Behaviour and Weather Features, LSTM, and Chronos-Bolt-Small.
-- Chronos Zero-Shot Forecasting: Uses the pretrained Chronos-Bolt-Small model with the latest 168 hours of historical consumption data.
-- Anomaly Detection: Uses Isolation Forest to identify unusual consumption patterns across three monitored circuits.
-- Interactive Dashboard: Displays forecasts, model comparisons, consumption statistics, and anomaly information.
-- Behaviour and Weather Features: Extends the XGBoost model with historical usage patterns and weather-related features.
-- Electricity Bill Estimation: Estimates electricity costs using predicted consumption and a user-selected tariff.
+- Electricity Consumption Forecasting: Generates 24-hour and 96-hour electricity consumption forecasts.
+- Multiple Forecasting Models: Evaluates Seasonal Naive, XGBoost, XGBoost with Behaviour and Weather Features, LSTM and Chronos-Bolt-Small.
+- Zero-Shot Forecasting: Uses the pretrained Chronos-Bolt-Small model.
+- Anomaly Detection: Uses Isolation Forest to identify unusual readings across three household sub-metering categories.
+- Interactive Dashboard: Displays forecasts, model comparisons, consumption analytics and anomaly information.
+- Weather-Based Features: Incorporates historical temperature and relative humidity into the enhanced XGBoost experiment.
+- Electricity Bill Estimation: Estimates electricity costs using predicted consumption and a user-defined tariff.
 
 ---
 
-Features
-
-1. Electricity Consumption Forecasting
-
-- Generates forecasts for 24-hour and 96-hour horizons.
-- Uses Chronos-Bolt-Small for zero-shot forecasting.
-- Uses the latest 168 hours of historical consumption as input to the Chronos workflow.
-- Displays predicted electricity consumption through interactive charts.
-
-2. Interactive Dashboard
-
-The dashboard provides:
-
-- Forecast visualisations.
-- Forecast horizon selection.
-- Average predicted consumption.
-- Maximum predicted consumption.
-- Minimum predicted consumption.
-- Model comparison results.
-- Anomaly detection information.
-
-3. Model Comparison
-
-Five forecasting approaches are evaluated:
-
-1. Seasonal Naive
-2. XGBoost
-3. XGBoost with Behaviour and Weather Features
-4. LSTM
-5. Chronos-Bolt-Small
-
-Model performance is evaluated using:
-
-- Mean Absolute Error (MAE)
-- Root Mean Squared Error (RMSE)
-
-Results are presented for both 24-hour and 96-hour forecasting horizons.
-
-4. Behaviour and Weather-Based Forecasting
-
-The enhanced XGBoost model incorporates additional features, including:
-
-- Hour of the day.
-- Day of the week.
-- Weekend indicator.
-- Historical sub-metering information.
-- Historical temperature.
-- Historical relative humidity.
-
-The purpose is to evaluate whether behavioural and weather-related features improve forecasting performance.
-
-Note: The weather features are historical explanatory features. They are not live weather readings or future weather forecasts.
-
-5. Anomaly Detection
-
-WattWise uses the Isolation Forest algorithm to identify unusual electricity consumption patterns.
-
-Anomaly detection is performed independently for three monitored circuits:
-
-- Kitchen – Sub-metering 1.
-- Laundry – Sub-metering 2.
-- Water Heater / AC – Sub-metering 3.
-
-The dashboard displays:
-
-- Number of detected anomalies.
-- Percentage of anomalous readings.
-- Latest reading.
-- Most recent anomaly timestamp and value.
-
-The Isolation Forest configuration uses a contamination parameter of "0.02" and "random_state=42".
-
-Note: These are broad circuit-level categories from the dataset. An anomaly does not confirm an appliance fault and does not identify an individual faulty appliance.
-
-6. Consumption Analytics
-
-The dashboard provides basic consumption analytics, including:
-
-- Average predicted consumption.
-- Maximum predicted consumption.
-- Minimum predicted consumption.
-
-7. Electricity Bill Estimation
-
-The bill calculator allows users to enter an electricity tariff.
-
-It estimates:
-
-- Predicted electricity consumption in kWh.
-- Estimated cost based on the selected tariff.
-- Monthly projected electricity cost.
-
-The monthly projection extrapolates average consumption over the selected forecast horizon to a 30-day period. It is an estimate, not an actual electricity bill.
-
----
-
-Technology Stack
+1. Technologies Used
 
 Frontend
 
@@ -128,142 +30,324 @@ Backend
 - Python
 - FastAPI
 - Uvicorn
-- PyTorch
 
 Machine Learning and Data Processing
 
-- Chronos-Bolt-Small
-- XGBoost
-- LSTM
-- Seasonal Naive
-- Isolation Forest
-- Scikit-learn
 - Pandas
 - NumPy
+- Scikit-learn
+- XGBoost
+- PyTorch
+- Chronos-Bolt-Small
+- Isolation Forest
 
 Weather Data
 
 - Open-Meteo Historical Weather API
-- Historical temperature and relative humidity
+
+Development Tools
+
+- Visual Studio Code
+- Git and GitHub
+- PowerShell
+- npm
 
 ---
 
-Dataset
+2. Dataset
 
 WattWise uses the Individual Household Electric Power Consumption Dataset from the UCI Machine Learning Repository.
 
-Dataset: https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption
+Dataset link: https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption
 
 Dataset Description
 
-- Contains household electricity consumption measurements.
-- Covers December 2006 to November 2010.
-- Contains approximately four years of measurements.
-- Uses semicolon-separated values.
-- Represents electricity consumption from a single household.
+- Source: UCI Machine Learning Repository
+- Location: A household in France
+- Period: December 2006 to November 2010
+- Sampling frequency: Approximately one measurement per minute
+- Format: Semicolon-separated text file
+- Data type: Historical household electricity consumption
 
 Important Attributes
 
 Attribute| Description
-Date| Measurement date
-Time| Measurement time
-Global_active_power| Global active power consumption
-Global_reactive_power| Global reactive power
-Voltage| Voltage measurement
-Global_intensity| Global current intensity
-Sub_metering_1| Kitchen-related electricity consumption
-Sub_metering_2| Laundry-related electricity consumption
-Sub_metering_3| Water heater / AC-related electricity consumption
+Date| Date of measurement
+Time| Time of measurement
+Global_active_power| Household active power consumption
+Global_reactive_power| Reactive power consumption
+Voltage| Average voltage
+Global_intensity| Average current intensity
+Sub_metering_1| Kitchen-related consumption
+Sub_metering_2| Laundry-related consumption
+Sub_metering_3| Water heater and air-conditioning-related consumption
 
-The target variable for forecasting is "Global_active_power".
+Forecasting target: "Global_active_power"
 
-Weather Feature Extension
+Data Preprocessing
 
-Historical temperature and relative humidity data were obtained from the Open-Meteo Historical Weather API.
+The dataset is processed using Pandas and NumPy.
 
-Bengaluru weather data is used as a representative weather feature extension. The original household's geographical location is not verified, so this weather data should not be interpreted as the actual weather experienced by the household.
+The preprocessing steps include:
+
+1. Loading the original dataset.
+2. Handling missing values represented by "?".
+3. Converting relevant columns into numerical values.
+4. Combining Date and Time into a datetime index.
+5. Organising observations chronologically.
+6. Resampling electricity consumption to hourly frequency.
+7. Preparing forecasting inputs and target values.
 
 ---
 
-Model Evaluation Results
+3. Historical Weather Integration
 
-The following results represent the recorded model evaluation results.
+Historical weather information is incorporated into the enhanced XGBoost forecasting experiment.
 
-24-Hour Forecasting
+Weather data is obtained from the Open-Meteo Historical Weather API.
+
+The weather information includes:
+
+- Temperature
+- Relative humidity
+
+Weather location: Sceaux, France
+
+The original electricity dataset represents a household in France. Therefore, Sceaux, France is used as a representative location for the historical weather feature extension.
+
+Weather observations are merged with the electricity consumption data using matching hourly timestamps.
+
+The weather information is used as historical explanatory features. It is not a live weather feed or a future weather forecast.
+
+---
+
+4. Electricity Consumption Forecasting
+
+WattWise evaluates five forecasting approaches.
+
+4.1 Seasonal Naive
+
+A baseline forecasting method that uses previously observed seasonal consumption patterns to predict future electricity usage.
+
+It provides a reference point for evaluating more advanced forecasting approaches.
+
+4.2 XGBoost
+
+XGBoost is a gradient-boosting algorithm based on decision trees.
+
+It uses historical electricity consumption information and engineered features to predict future consumption.
+
+4.3 XGBoost with Behaviour and Weather Features
+
+This is an enhanced XGBoost approach that incorporates additional historical information.
+
+The features include:
+
+- Hour of the day
+- Day of the week
+- Weekend indicator
+- Historical sub-metering information
+- Historical temperature
+- Historical relative humidity
+
+The purpose is to evaluate whether behavioural and weather-related features improve forecasting performance.
+
+4.4 LSTM
+
+Long Short-Term Memory (LSTM) is a recurrent neural network architecture designed to learn dependencies in sequential data.
+
+It is used to analyse historical electricity consumption patterns and forecast future demand.
+
+4.5 Chronos-Bolt-Small
+
+WattWise uses the pretrained "amazon/chronos-bolt-small" time-series forecasting model.
+
+Chronos is evaluated in a zero-shot setting, without project-specific fine-tuning.
+
+The implementation uses historical electricity consumption as input and generates predictions for the selected forecasting horizon.
+
+The Chronos workflow uses the latest 168 hours of historical consumption as its input context.
+
+---
+
+5. Forecasting Horizons and Evaluation Metrics
+
+The forecasting approaches are evaluated for two prediction horizons:
+
+- 24 hours
+- 96 hours
+
+The evaluation metrics are:
+
+Mean Absolute Error (MAE): Measures the average absolute difference between actual and predicted values. Lower values indicate better average prediction accuracy.
+
+Root Mean Squared Error (RMSE): Measures the square root of the average squared prediction error. It gives greater weight to larger errors. Lower values indicate better performance under this metric.
+
+---
+
+6. Experimental Results
+
+The following results were recorded during the project's forecasting experiments.
+
+24-Hour Forecasting Results
 
 Model| MAE| RMSE
 Seasonal Naive| 0.5375| 0.7924
-XGBoost| 0.4512| 0.6115
-XGBoost + Behaviour & Weather| 0.4500| 0.6116
+XGBoost| 0.4511| 0.6114
+XGBoost + Behaviour + Weather| 0.4501| 0.6106
 LSTM| 0.4630| 0.6236
-Chronos-Bolt-Small| 0.4358| 0.6340
+Chronos-Bolt-Small (Zero-Shot)| 0.4358| 0.6340
 
-96-Hour Forecasting
+96-Hour Forecasting Results
 
 Model| MAE| RMSE
 Seasonal Naive| 0.5693| 0.8231
 XGBoost| 0.4707| 0.6322
-XGBoost + Behaviour & Weather| 0.4685| 0.6313
+XGBoost + Behaviour + Weather| 0.4675| 0.6286
 LSTM| 0.4892| 0.6503
-Chronos-Bolt-Small| 0.4565| 0.6571
+Chronos-Bolt-Small (Zero-Shot)| 0.4565| 0.6571
 
-Observations
+Results Discussion
+
+The experimental results show that:
 
 - Chronos-Bolt-Small achieved the lowest MAE for both forecasting horizons.
-- XGBoost achieved the lowest RMSE for the 24-hour horizon.
-- XGBoost with Behaviour and Weather Features achieved the lowest RMSE for the 96-hour horizon.
-- Adding behavioural and weather features resulted in a small improvement over the basic XGBoost model.
+- XGBoost with Behaviour and Weather Features achieved the lowest RMSE for both horizons.
+- The enhanced XGBoost model showed a small improvement over basic XGBoost.
+- The advanced forecasting approaches performed better than the Seasonal Naive baseline in these experiments.
 
-Evaluation note: Chronos-Bolt-Small uses a separate zero-shot forecasting workflow. Its results should be interpreted with care and not assumed to come from an identical evaluation split or experimental setup as every baseline model.
+The model rankings differ depending on the evaluation metric. Therefore, performance should be interpreted using both MAE and RMSE rather than relying on only one metric.
+
+Evaluation note: The four baseline models use the electricity and weather feature workflow, whereas Chronos uses a separate zero-shot electricity-only workflow. Their evaluation periods and experimental setups have not been verified as identical. The results are therefore reported as experimental comparisons and should not be interpreted as a strictly controlled five-model benchmark.
 
 ---
 
-System Architecture
+7. Anomaly Detection
 
-WattWise consists of a React frontend and a FastAPI backend.
+WattWise uses the Isolation Forest algorithm from Scikit-learn to identify unusual electricity consumption readings.
+
+Isolation Forest is an unsupervised machine learning algorithm that identifies observations that differ from the general distribution of the data.
+
+Monitored Categories
+
+Anomaly detection is performed independently for three sub-metering categories.
+
+Category| Dataset Attribute
+Kitchen| "Sub_metering_1"
+Laundry| "Sub_metering_2"
+Water Heater / AC| "Sub_metering_3"
+
+Configuration
+
+IsolationForest(
+    contamination=0.02,
+    random_state=42
+)
+
+The contamination parameter is configured to 0.02, representing an expected anomaly proportion of approximately 2% for the model's training data.
+
+Dashboard Information
+
+The anomaly detection section displays:
+
+- Total readings
+- Number of detected anomalies
+- Percentage of anomalous readings
+- Latest reading and its status
+- Recent historical readings
+- Most recent detected anomalies
+
+Important: The sub-metering attributes represent broad consumption categories, not individual appliance measurements. An anomaly indicates unusual consumption behaviour. It does not confirm an appliance failure, identify a faulty appliance or establish electricity theft.
+
+---
+
+8. Electricity Bill Estimation
+
+The dashboard includes an electricity bill estimation feature.
+
+Users can enter an electricity tariff per kWh.
+
+The estimated cost is calculated using:
+
+"Estimated Bill = Predicted Energy Consumption × Electricity Tariff"
+
+The dashboard also provides a projected monthly electricity cost based on the displayed forecast consumption.
+
+The estimate does not automatically account for all electricity-board charges, taxes, fixed charges, tariff slabs or subsidies. It should not be treated as an actual electricity bill.
+
+---
+
+9. System Architecture
+
+WattWise follows a frontend-backend architecture consisting of three main layers.
+
+Data Layer
+
+- UCI Individual Household Electric Power Consumption Dataset
+- Historical electricity consumption records
+- Open-Meteo historical weather information
+
+Machine Learning and Backend Layer
+
+- Data preprocessing using Pandas and NumPy
+- Forecasting using Seasonal Naive, XGBoost, enhanced XGBoost, LSTM and Chronos-Bolt-Small
+- Anomaly detection using Isolation Forest
+- REST API development using FastAPI
+- Backend execution using Uvicorn
+
+Presentation Layer
+
+- React frontend
+- Vite development environment
+- JavaScript API integration
+- Interactive dashboard and charts
+- Forecast visualisation
+- Anomaly information
+- Electricity bill estimation
 
 Forecasting Workflow
 
-1. The user opens the WattWise dashboard.
-2. The frontend sends an HTTP request to the FastAPI backend.
-3. The backend loads the historical household electricity consumption data.
-4. The latest 168 hours of historical data are extracted for the Chronos zero-shot workflow.
-5. The selected forecasting workflow generates predictions for the requested horizon.
-6. The backend returns the forecast results as JSON.
-7. The frontend displays the predictions and related analytics.
+1. Historical electricity consumption data is loaded.
+2. The data is cleaned and converted into hourly observations.
+3. Forecasting models process historical consumption information.
+4. Predictions are generated for the selected forecasting horizon.
+5. FastAPI exposes the prediction results through REST endpoints.
+6. The React frontend retrieves the results.
+7. The dashboard displays forecasts and related analytics.
 
 Anomaly Detection Workflow
 
-1. The user opens the anomaly detection section.
-2. The frontend sends a request to the "/anomalies" endpoint.
-3. The backend loads the historical consumption data.
-4. The three sub-metering attributes are extracted.
-5. Isolation Forest is applied independently to each circuit.
-6. Readings are classified as normal or anomalous.
-7. Anomaly counts, percentages, and recent anomaly information are calculated.
-8. The frontend displays the results.
+1. Historical electricity consumption data is loaded.
+2. The three sub-metering attributes are extracted.
+3. Isolation Forest is applied independently to each category.
+4. Readings are classified as normal or anomalous.
+5. Anomaly counts and recent anomaly information are calculated.
+6. FastAPI returns the results to the frontend.
+7. The dashboard displays the category-wise anomaly information.
 
 ---
 
-API Endpoints
+10. API Endpoints
 
 The FastAPI backend provides the following endpoints:
 
 Method| Endpoint| Description
-GET| "/"| Root endpoint
+GET| "/"| API welcome/status response
 GET| "/health"| Backend health check
-GET| "/models"| Returns available forecasting models
-GET| "/predict?horizon=24"| Generates a 24-hour forecast
-GET| "/predict?horizon=96"| Generates a 96-hour forecast
-GET| "/anomalies"| Detects unusual consumption patterns
+GET| "/models"| Returns model names exposed by the API
+GET| "/predict?horizon=24"| Retrieves 24-hour forecasts
+GET| "/predict?horizon=96"| Retrieves 96-hour forecasts
+GET| "/anomalies"| Retrieves anomaly detection results
 
-Interactive API documentation is available at:
+Interactive API documentation:
 
 "http://127.0.0.1:8001/docs"
 
+The offline five-model comparison is an experimental evaluation. It should not be confused with the models exposed by the live prediction API.
+
 ---
 
-Project Structure
+11. Project Structure
 
 energy-consumption-prediction/
 │
@@ -271,9 +355,12 @@ energy-consumption-prediction/
 │   ├── main.py
 │   ├── wattwise_baseline.py
 │   ├── download_weather.py
-│   ├── weather_bengaluru.csv
 │   ├── chronos_zero_shot.py
-│   └── chronos_finetune.py
+│   ├── chronos_finetune.py
+│   ├── household_power_consumption.txt
+│   ├── weather_sceaux.csv
+│   ├── baseline_results.csv
+│   └── chronos_zero_shot_results.csv
 │
 ├── frontend/
 │   ├── public/
@@ -285,40 +372,47 @@ energy-consumption-prediction/
 │   ├── package.json
 │   └── vite.config.js
 │
-├── dataset/
-├── baseline_results.csv
+├── .venv/
 └── README.md
+
+The structure above represents the main project files. Additional configuration, dependency and supporting files may also be present.
 
 ---
 
-Installation and Setup
+12. Installation and Setup
 
 Prerequisites
 
 - Python 3.12
 - Node.js and npm
 - Git
+- Visual Studio Code (recommended)
 
-1. Clone the Repository
+Step 1: Clone the Repository
 
-git clone <your-new-github-repository-url>
-cd energy-consumption-prediction
+git clone https://github.com/Tarunya-krishnamurthy/WattWise-Energy-Prediction.git
 
-2. Backend Setup
+Navigate into the project directory:
 
-Create and activate a virtual environment:
+cd WattWise-Energy-Prediction
+
+Step 2: Set Up the Python Environment
+
+Create a virtual environment:
 
 python -m venv .venv
 
-On Windows PowerShell:
+Activate it in Windows PowerShell:
 
 .\.venv\Scripts\Activate.ps1
 
-Install the required Python packages:
+Install the required packages:
 
-pip install fastapi uvicorn numpy pandas torch chronos-forecasting scikit-learn xgboost matplotlib
+python -m pip install fastapi uvicorn pandas numpy scikit-learn xgboost torch chronos-forecasting
 
-Start the backend server:
+Step 3: Start the Backend
+
+From the project root, run:
 
 python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8001
 
@@ -326,17 +420,19 @@ The backend will be available at:
 
 "http://127.0.0.1:8001"
 
-API documentation:
+Interactive API documentation:
 
 "http://127.0.0.1:8001/docs"
 
-3. Frontend Setup
+Step 4: Start the Frontend
 
-Open a separate terminal and navigate to the frontend folder:
+Open a second terminal.
+
+Navigate to the frontend directory:
 
 cd frontend
 
-Install the frontend dependencies:
+Install frontend dependencies:
 
 npm install
 
@@ -344,47 +440,56 @@ Start the development server:
 
 npm run dev
 
-The frontend will be available at:
+The frontend is normally available at:
 
 "http://localhost:5173"
 
+Keep both backend and frontend terminals running while using the application.
+
 ---
 
-Limitations
+13. Limitations
 
 - The application uses historical household electricity consumption data rather than live smart-meter readings.
 - The dataset represents a single household.
-- The original household's geographical location is not verified.
-- Bengaluru weather data is used as a representative weather feature extension.
-- Historical weather features do not provide future weather forecasts.
-- Anomaly detection operates on broad sub-metering circuit categories rather than individual appliances.
-- Anomaly detection identifies unusual readings but does not confirm equipment failure.
-- The monthly electricity bill is an estimate based on the selected forecast horizon.
-- The system is not currently a real-time IoT monitoring solution.
+- The weather feature extension uses representative Sceaux, France weather information.
+- Historical weather features are not future weather forecasts.
+- Chronos and baseline experiments use separate workflows, and identical evaluation splits have not been verified.
+- Anomaly detection operates on broad sub-metering categories rather than individual appliances.
+- Detected anomalies do not confirm equipment failure.
+- Electricity bill calculations are estimates.
+- The application is not currently a real-time IoT monitoring solution.
 
 ---
 
-Future Enhancements
+14. Future Enhancements
+
+Potential future improvements include:
 
 - Integration with live smart meters and IoT devices.
 - Real-time electricity consumption monitoring.
-- Individual appliance-level consumption analysis.
-- Improved appliance fault investigation.
+- Appliance-level energy monitoring.
+- More advanced anomaly detection techniques.
 - Integration of future weather forecasts.
-- Further evaluation and fine-tuning of forecasting models.
-- Personalised energy-saving recommendations.
-- More detailed consumption analytics and dashboards.
+- Further evaluation of forecasting models using identical test periods.
+- Model explainability and feature importance analysis.
+- Cloud deployment and production monitoring.
+- Personalised energy management recommendations.
+
+These are proposed enhancements and are not claimed as implemented features.
 
 ---
 
-Project Purpose
+15. Project Objective
 
-WattWise aims to demonstrate how machine learning, time-series forecasting, anomaly detection, and web technologies can be combined to analyse household electricity consumption.
+The main objective of WattWise is to combine machine learning-based electricity forecasting, anomaly detection and energy cost estimation into one integrated application.
 
-By bringing forecasting, anomaly detection, model evaluation, and estimated electricity costs into one application, WattWise provides an integrated approach to understanding household energy usage.
+By analysing historical electricity consumption and presenting predicted energy demand alongside unusual consumption patterns, WattWise demonstrates how machine learning and web technologies can support better household energy awareness and management.
 
 ---
 
 Author
 
 Developed as an academic project.
+
+Repository: https://github.com/Tarunya-krishnamurthy/WattWise-Energy-Prediction
